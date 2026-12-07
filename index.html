@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151a20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vamos Andy">
+<meta name="description" content="Seguí a Andy en vivo en El Cruce 2026.">
+<meta property="og:title" content="Vamos Andy · El Cruce 2026">
+<meta property="og:description" content="Seguilo en vivo: tiempos, posición y dónde está en la montaña.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Vamos Andy · El Cruce</title>
+<style>
+:root{--bg:#151a20;--panel:#1e242d;--panel2:#1a1f27;--line:#303844;--ink:#f2f4f7;--mut:#8a94a3;--acc:#e4572e;--acc2:#ff8a5c;--pend:#343d4a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;overflow-x:clip;
+ padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 14px)}
+.wrap{max-width:520px;margin:0 auto;display:grid;gap:12px}
+.num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut)}
+.livedot{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--acc2);font-size:12px;letter-spacing:.08em}
+.livedot i{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(228,87,46,.7);animation:pulse 1.8s infinite}
+.livedot.off{color:var(--mut)}.livedot.off i{background:var(--mut);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(228,87,46,.6)}70%{box-shadow:0 0 0 10px rgba(228,87,46,0)}100%{box-shadow:0 0 0 0 rgba(228,87,46,0)}}
+.hd{border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center;background:linear-gradient(110deg,#1f2630 0%,#2a3240 50%,#543a30 100%)}
+.bib{flex:none;width:76px;background:#fff;border-radius:10px;border-top:7px solid var(--acc);text-align:center;padding:8px 4px 10px}
+.bib small{display:block;font-size:9px;letter-spacing:.16em;color:#6b7280}
+.bib b{display:block;font-size:20px;color:#1f2630;margin-top:2px}
+.who h1{margin:0;font-size:24px;line-height:1.1}
+.who .last{font-size:16px;color:#dde1e7;font-weight:500}
+.who .sub{font-size:13px;color:#bfc6cf;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel);border-radius:16px;padding:12px 4px}
+.stats div{text-align:center;padding:2px 4px}
+.stats div+div{border-left:1px solid var(--line)}
+.k{font-size:10px;letter-spacing:.12em;color:var(--mut);font-weight:600;text-transform:uppercase}
+.stats b{display:block;font-size:clamp(19px,6vw,25px);margin-top:4px;white-space:nowrap}
+.stats div:first-child b{color:var(--acc2)}
+.pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pill{border-radius:13px;background:var(--panel);padding:9px 4px;text-align:center;border:1.5px solid transparent}
+.pill .k{font-size:9.5px;letter-spacing:.06em;font-weight:700}
+.pill b{display:block;font-size:14px;margin-top:3px;white-space:nowrap;color:var(--mut)}
+.pill.done{background:var(--acc)}.pill.done .k,.pill.done b{color:#fff}
+.pill.cur{border-color:var(--acc)}.pill.cur .k{color:var(--acc2)}.pill.cur b{color:var(--ink)}
+.cap{font-size:11px;letter-spacing:.08em;color:var(--mut);font-weight:600;margin:4px 2px -4px}
+.prof{background:var(--panel);border-radius:16px;padding:6px 4px 2px}
+.prof svg{display:block;width:100%;height:auto}
+.live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#34201a;border-left:4px solid var(--acc);border-radius:14px;padding:11px 4px}
+.live div{text-align:center}.live .k{color:var(--acc2);font-size:9.5px}
+.live b{display:block;font-size:16px;margin-top:3px;white-space:nowrap}
+table{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:14px}
+th{font-size:10px;letter-spacing:.1em;color:var(--mut);font-weight:600;text-align:right;padding:0 8px 2px}
+th:first-child{text-align:left;padding-left:36px}
+td{padding:8px;text-align:right;color:var(--mut);white-space:nowrap}
+td:first-child{text-align:left;white-space:normal}
+tr.alt td{background:var(--panel2)}
+tr.alt td:first-child{border-radius:9px 0 0 9px}tr.alt td:last-child{border-radius:0 9px 9px 0}
+tr.got td{color:var(--ink)}tr.got td:last-child{font-weight:700}
+tr.nxt td{color:var(--acc2)}
+.pt{display:flex;align-items:center;gap:10px;font-weight:500}
+.dot{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center}
+tr.got .dot{background:var(--acc);border-color:var(--acc)}
+tr.nxt .dot{border-color:var(--acc2)}
+.dot svg{width:11px;height:11px}
+.pace{text-align:center;font-size:13px;color:var(--mut)}
+.share{appearance:none;border:0;width:100%;min-height:52px;border-radius:15px;background:var(--acc);color:#fff;font:700 17px/1 inherit;font-family:inherit;cursor:pointer}
+.share:active{transform:scale(.98)}
+.share:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.hint{display:none;background:var(--panel);border-radius:14px;padding:12px 14px;font-size:13.5px;color:#c9d0d9}
+.hint b{color:var(--ink)}
+.hint.show{display:block}
+.err{display:none;background:#3a1d1d;color:#ffb4a8;border-radius:12px;padding:10px 12px;font-size:13px}
+.err.show{display:block}
+.foot{text-align:center;font-size:12px;color:var(--mut)}
+.foot a{color:var(--mut)}
+.skel{opacity:.5}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.livedot i{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="livedot off" id="live"><i></i><span id="liveTxt">CONECTANDO</span></span><span id="ago">cargando…</span></div>
+
+  <section class="hd">
+    <div class="bib"><small>DORSAL</small><b class="num" id="bib">B3112</b></div>
+    <div class="who"><h1 id="first">Andres</h1><div class="last" id="last">Gonzalez Collado</div><div class="sub" id="sub">El Cruce 2026 · Grupo 2</div></div>
+  </section>
+
+  <section class="stats">
+    <div><span class="k">Acumulado</span><b class="num" id="total">–</b></div>
+    <div><span class="k">Posición</span><b class="num" id="place">–</b></div>
+    <div><span class="k">Etapas</span><b class="num" id="done">–</b></div>
+  </section>
+
+  <section class="pills" id="pills"></section>
+
+  <div class="cap" id="cap">&nbsp;</div>
+  <section class="prof"><svg id="svg" viewBox="0 0 360 180" role="img" aria-label="Perfil de la etapa y posición de Andy"></svg></section>
+
+  <section class="live" id="liveStrip" hidden></section>
+
+  <table aria-label="Pasos por punto de control">
+    <thead><tr><th>Punto</th><th>Km</th><th>Hora</th><th>Tiempo</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="pace" id="pace"></div>
+
+  <div class="err" id="err"></div>
+  <button class="share" id="share" type="button">Compartir para que lo sigan</button>
+  <div class="hint" id="hint">En iPhone: tocá <b>Compartir</b> en Safari y después <b>Agregar a pantalla de inicio</b>. Queda como una app y se actualiza solo.</div>
+  <div class="foot">Datos en vivo de <a id="src" href="https://my.raceresult.com/437536/etapa1?pid=991">my.raceresult.com</a> · se actualiza cada 30&nbsp;s</div>
+</div>
+
+<script>
+{
+const EVENT = 437536, PID = 991, NICK = "Andy";
+const STAGES = ["etapa1", "etapa2", "etapa3"];
+const FAKE = new URLSearchParams(location.search).has("fake");
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hasTime = v => !!v && v !== "–" && v !== "-";
+const txt = (root, sel) => (root.querySelector(sel)?.textContent || "").trim();
+let lastOk = 0, timer = null;
+
+// Argentina is UTC-3 all year.
+const arNow = () => new Date(Date.now() - 3 * 3600e3);
+const arSecs = () => { const d = arNow(); return d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds(); };
+const secs = s => { const [h, m, x] = s.split(":").map(Number); return h * 3600 + m * 60 + (x || 0); };
+const hms = n => [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(v => String(v).padStart(2, "0")).join(":");
+
+async function server() {
+  try {
+    const r = await fetch(`https://my.raceresult.com/${EVENT}/etapa1/config?lang=en&mid=0`, {cache: "no-store"});
+    return "https://" + ((await r.json()).Server || "my.raceresult.com");
+  } catch (e) { return "https://my1.raceresult.com"; }
+}
+
+// The view endpoint is an event stream: read the first event and hang up.
+async function fetchHtml(base, stage) {
+  const r = await fetch(`${base}/${EVENT}/${stage}/view?lang=en&mid=0&pid=${PID}&_=${Date.now()}`, {cache: "no-store"});
+  const reader = r.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  try {
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (value) buf += dec.decode(value, {stream: true});
+      const lines = buf.split("\n");
+      const hit = lines.findIndex((l, i) => l.startsWith("data: ") && i < lines.length - 1);
+      if (hit >= 0) {
+        const texts = [];
+        const walk = o => {
+          if (Array.isArray(o)) o.forEach(walk);
+          else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) {
+            if (k === "Text" && typeof v === "string") texts.push(v); else walk(v);
+          }
+        };
+        walk(JSON.parse(lines[hit].slice(6)));
+        return texts.join("\n");
+      }
+      if (done) break;
+    }
+  } finally { reader.cancel().catch(() => {}); }
+  return "";
+}
+
+function profiles(doc) {
+  const svg = doc.querySelector("svg");
+  if (!svg) return [];
+  const panels = [...svg.querySelectorAll('rect[fill="#f7f8fa"]')]
+    .map(r => [parseFloat(r.getAttribute("x")), parseFloat(r.getAttribute("width"))]).sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const pl of svg.querySelectorAll('polyline[fill="none"]')) {
+    const xy = (pl.getAttribute("points") || "").trim().split(/\s+/).map(p => p.split(",").map(Number));
+    if (!xy.length) continue;
+    const panel = panels.find(([px, pw]) => px - 1 <= xy[0][0] && xy[0][0] <= px + pw);
+    if (!panel) continue;
+    const [px, pw] = panel;
+    out.push(xy.map(([x, y]) => [(x - px) / pw, (232 - y) / 192]));
+  }
+  return out;
+}
+
+function parse(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const stg = doc.querySelector(".stg") || doc;
+  const sh = stg.querySelector(".sh b");
+  const tag = txt(stg, ".tag");
+  const live = {};
+  for (const d of doc.querySelectorAll(".live .row > div")) live[txt(d, ".k")] = txt(d, ".v");
+  const rows = [...doc.querySelectorAll("table tr")]
+    .map(tr => [...tr.querySelectorAll("td")].map(td => td.textContent.trim())).filter(c => c.length === 4);
+  return {
+    name: txt(doc, ".who h2"), sub: txt(doc, ".who .sub"), bib: txt(doc, ".bib b"),
+    total: txt(doc, ".tot b"), place: txt(doc, ".pp"), status: txt(doc, ".chip.st"),
+    done: ((doc.body.textContent.match(/Etapas completas:\s*(\d+\/\d+)/) || [])[1]) || "",
+    title: tag, km: sh ? sh.textContent.replace(tag, "").trim() : "", date: txt(stg, ".sh > span"),
+    time: txt(stg, ".big"), pace: txt(stg, ".pace"),
+    pos: [...stg.querySelectorAll(".pos > div")].map(d => [txt(d, "small"), txt(d, "b")]),
+    live, rows, profiles: profiles(doc),
+  };
+}
+
+function fakeLive(d) {
+  const now = arSecs(), start = now - (2 * 3600 + 600), cp = start + 3600 + 1500;
+  d.rows[0][2] = hms(start); d.rows[0][3] = "0:00:00";
+  d.rows[1][2] = hms(cp); d.rows[1][3] = "01:25:00";
+  d.live = {"Último paso": "01:25:00", "Próximo punto": d.rows[2][0], "Paso estimado": hms(cp + 5700),
+            "Llegada estimada": hms(start + 4 * 3600 + 3000), "Tiempo proyectado": "04:50:00"};
+}
+
+// Where he probably is: last checkpoint, nudged toward the next by the page's own estimate.
+function runnerKm(st) {
+  const rows = st.rows, passed = rows.filter(r => hasTime(r[3]));
+  if (!passed.length) return [0, false];
+  const last = passed[passed.length - 1], km = parseFloat(last[1]);
+  if (last[0] === "Llegada") return [km, false];
+  try {
+    const nxt = rows[passed.length], est = st.live["Paso estimado"] || "";
+    if (!nxt || !/^\d+:\d+/.test(est)) return [km, false];
+    const t0 = secs(last[2]), t1 = secs(est);
+    let f = (arSecs() - t0) / (t1 - t0);
+    if (!isFinite(f)) return [km, false];
+    f = Math.max(0, Math.min(0.95, f));
+    return [km + (parseFloat(nxt[1]) - km) * f, f > 0.02];
+  } catch (e) { return [km, false]; }
+}
+
+function drawProfile(prof, st) {
+  const W = 360, H = 180, x0 = 14, x1 = W - 14, y0 = 48, y1 = H - 24;
+  const rows = st.rows, total = rows.length ? parseFloat(rows[rows.length - 1][1]) || 1 : 1;
+  if (!prof || !prof.length) { $("svg").innerHTML = `<text x="180" y="95" fill="#8a94a3" font-size="12" text-anchor="middle">sin perfil</text>`; return; }
+  const vs = prof.map(p => p[1]); let lo = Math.min(...vs), hi = Math.max(...vs);
+  const pad = (hi - lo) * 0.12 || 0.1; lo -= pad; hi += pad;
+  const X = u => x0 + u * (x1 - x0), Y = v => y1 - (v - lo) / (hi - lo) * (y1 - y0);
+  const elev = u => { for (let i = 1; i < prof.length; i++) { const [ua, va] = prof[i - 1], [ub, vb] = prof[i];
+      if (ua <= u && u <= ub) return va + (vb - va) * ((u - ua) / ((ub - ua) || 1)); } return prof[prof.length - 1][1]; };
+  const [kmNow, moving] = runnerKm(st);
+  const passed = rows.filter(r => hasTime(r[3]));
+  const uNow = Math.min(1, kmNow / total);
+  const P = pts => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const line = prof.map(([u, v]) => [X(u), Y(v)]);
+  let s = `<defs><radialGradient id="g"><stop offset="0" stop-color="#ff8a5c" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a5c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#c9441f"/></linearGradient></defs>`;
+  s += `<polygon fill="#343d4a" points="${P([...line, [X(1), y1], [X(0), y1]])}"/>`;
+  if (passed.length) {
+    const done = prof.filter(([u]) => u <= uNow).map(([u, v]) => [X(u), Y(v)]).concat([[X(uNow), Y(elev(uNow))]]);
+    s += `<polygon fill="url(#o)" points="${P([...done, [X(uNow), y1], [X(0), y1]])}"/>`;
+  }
+  s += `<polyline fill="none" stroke="#d6dce4" stroke-width="1.6" stroke-linejoin="round" points="${P(line)}"/>`;
+  let lastX = -999, lane = 0;
+  for (const [name, km, , t] of rows.slice(1, -1)) {
+    const u = parseFloat(km) / total, x = X(u), y = Y(elev(u)), got = hasTime(t);
+    lane = x - lastX < 80 ? 1 - lane : 0; lastX = x;
+    const ly = 16 + lane * 14;
+    s += `<line x1="${x}" x2="${x}" y1="${ly + 5}" y2="${y1}" stroke="#7a8696" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>`;
+    s += `<circle cx="${x}" cy="${y}" r="4" fill="${got ? "#e4572e" : "#1e242d"}" stroke="#f2f4f7" stroke-width="1.4"/>`;
+    const anchor = x < 50 ? "start" : x > W - 50 ? "end" : "middle";
+    s += `<text x="${x}" y="${ly}" fill="${got ? "#f2f4f7" : "#8a94a3"}" font-size="10.5" font-weight="600" text-anchor="${anchor}">${esc(name)}</text>`;
+  }
+  s += `<text x="${x0}" y="${H - 7}" fill="#8a94a3" font-size="10">0</text><text x="${x1}" y="${H - 7}" fill="#8a94a3" font-size="10" text-anchor="end">${esc(rows.length ? rows[rows.length - 1][1] : "")} km</text>`;
+  const rx = X(uNow), ry = Y(elev(uNow));
+  let label = NICK.toUpperCase();
+  if (passed.length && passed[passed.length - 1][0] === "Llegada") label += " ✓";
+  else if (!passed.length) label += " · largada";
+  else if (moving) label += ` ~km ${Math.round(kmNow)}`;
+  const lw = label.length * 6.6 + 16, lx = Math.min(Math.max(rx - lw / 2, 4), W - lw - 4), ly = ry - 32;
+  s += `<circle cx="${rx}" cy="${ry}" r="16" fill="url(#g)"><animate attributeName="r" values="12;18;12" dur="2s" repeatCount="indefinite"/></circle>`;
+  s += `<circle cx="${rx}" cy="${ry}" r="6.5" fill="#e4572e" stroke="#fff" stroke-width="2.4"/>`;
+  s += `<rect x="${lx}" y="${ly}" width="${lw}" height="19" rx="9.5" fill="#0f1217"/>`;
+  s += `<text x="${lx + lw / 2}" y="${ly + 13.2}" fill="#f2f4f7" font-size="11" font-weight="700" text-anchor="middle">${esc(label)}</text>`;
+  $("svg").innerHTML = s;
+}
+
+const CHECK = `<svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function render(stages) {
+  const ok = stages.filter(s => !s.error);
+  const head = ok[0];
+  const today = (() => { const d = arNow(); return `${d.getUTCDate()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`; })();
+  let cur = ok.find(s => s.date.endsWith(today));
+  if (!cur) { const wd = ok.filter(s => s.rows.some(r => hasTime(r[3]))); cur = wd.length ? wd[wd.length - 1] : ok[0]; }
+  if (FAKE && !cur._faked) { fakeLive(cur); cur._faked = true; }
+  const rows = cur.rows, passed = rows.filter(r => hasTime(r[3]));
+
+  const [first, ...rest] = (head.name || "Andres Gonzalez Collado").split(" ");
+  $("first").textContent = first; $("last").textContent = rest.join(" ");
+  $("sub").textContent = head.sub.replace("El Cruce ", "");
+  $("bib").textContent = head.bib || "B3112";
+  $("total").textContent = head.total || "–";
+  $("place").textContent = head.place.replace("Provisorio ", "") || "–";
+  $("done").textContent = head.done || "–";
+
+  $("pills").innerHTML = ok.map(s => {
+    const fin = s.rows.length && hasTime(s.rows[s.rows.length - 1][3]), isCur = s === cur;
+    const sub = fin ? "✓ " + s.time : s.rows.some(r => hasTime(r[3])) ? "en carrera" : isCur ? "por largar" : "sin tiempos";
+    return `<div class="pill ${fin ? "done" : ""} ${isCur && !fin ? "cur" : ""}"><span class="k">${esc(s.title.replace("ETAPA", "Etapa"))}${isCur ? " · hoy" : ""}</span><b class="num">${esc(sub)}</b></div>`;
+  }).join("");
+
+  $("cap").textContent = `${cur.title.replace("ETAPA", "Etapa")} · ${cur.km} · ${cur.date}`;
+  drawProfile(head.profiles[STAGES.indexOf(cur.slug)], cur);
+
+  const lv = cur.live, racing = !!lv["Próximo punto"] && !(rows.length && hasTime(rows[rows.length - 1][3])) && passed.length > 0;
+  $("liveStrip").hidden = !racing;
+  if (racing) $("liveStrip").innerHTML = [["Próximo", lv["Próximo punto"]], ["Paso est.", lv["Paso estimado"]], ["Llegada est.", lv["Llegada estimada"]]]
+    .map(([k, v]) => `<div><span class="k">${esc(k)}</span><b class="num">${esc(hasTime(v) ? String(v).slice(0, 5).replace(/^(\d+:\d+).*/, "$1") : (v || "–"))}</b></div>`).join("");
+
+  const n = passed.length;
+  $("rows").innerHTML = rows.map(([name, km, hora, t], i) => {
+    const got = hasTime(t), nxt = i === n && n > 0;
+    return `<tr class="${i % 2 ? "" : "alt"} ${got ? "got" : ""} ${nxt ? "nxt" : ""}"><td><span class="pt"><span class="dot">${got ? CHECK : ""}</span>${esc(name)}</span></td>
+      <td class="mono">${esc(km)}</td><td class="mono">${esc(hasTime(hora) ? hora.slice(0, 5) : "–")}</td><td class="mono">${esc(got ? t : "–")}</td></tr>`;
+  }).join("");
+  $("pace").textContent = hasTime(cur.time) && cur.pace ? `${cur.time} · ${cur.pace}` : "";
+  $("src").href = `https://my.raceresult.com/${EVENT}/${cur.slug}?pid=${PID}`;
+  document.title = passed.length && passed[passed.length - 1][0] !== "Llegada" ? `${NICK} · ${passed[passed.length - 1][0]} ${passed[passed.length - 1][3]}` : "Vamos Andy · El Cruce";
+}
+
+async function load() {
+  try {
+    const base = await server();
+    const stages = await Promise.all(STAGES.map(async slug => {
+      try { return Object.assign(parse(await fetchHtml(base, slug)), {slug}); }
+      catch (e) { return {slug, error: String(e)}; }
+    }));
+    if (!stages.some(s => !s.error)) throw new Error("sin datos");
+    render(stages);
+    lastOk = Date.now();
+    $("err").classList.remove("show");
+    $("live").classList.remove("off"); $("liveTxt").textContent = "EN VIVO";
+  } catch (e) {
+    $("err").textContent = "No se pudo conectar con raceresult. Reintentando…";
+    $("err").classList.add("show");
+    $("live").classList.add("off"); $("liveTxt").textContent = "SIN CONEXIÓN";
+  }
+  tick();
+}
+
+function tick() {
+  if (!lastOk) return;
+  const s = Math.round((Date.now() - lastOk) / 1000);
+  $("ago").textContent = s < 5 ? "actualizado recién" : s < 60 ? `actualizado hace ${s} s` : `actualizado hace ${Math.round(s / 60)} min`;
+}
+
+function schedule() { clearInterval(timer); timer = setInterval(load, 30000); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { load(); schedule(); } });
+setInterval(tick, 1000);
+
+$("share").addEventListener("click", async () => {
+  const url = location.href.split("?")[0].split("#")[0];
+  const data = {title: "Vamos Andy · El Cruce", text: "Seguí a Andy en vivo en El Cruce 🏔️", url};
+  try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); $("share").textContent = "¡Link copiado!"; }
+  catch (e) { $("share").textContent = url; }
+  setTimeout(() => { $("share").textContent = "Compartir para que lo sigan"; }, 2500);
+});
+
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+if (ios && !standalone) $("hint").classList.add("show");
+
+load(); schedule();
+}
+</script>
+</body>
+</html>
