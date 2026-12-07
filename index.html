@@ -209,6 +209,21 @@ function profiles(doc) {
   return out;
 }
 
+// The site's "Próximo punto" can lag a checkpoint behind (it said Filo after he passed Filo).
+// Trust his times: the next checkpoint is the first one without a time after the last one he passed.
+// If the site's estimate is for a different checkpoint, drop it rather than show a wrong time.
+function fixLive(live, rows) {
+  const has = v => !!v && v !== "–" && v !== "-";
+  let lastIdx = -1;
+  rows.forEach((r, i) => { if (has(r[3])) lastIdx = i; });
+  const next = lastIdx >= 0 && lastIdx < rows.length - 1 ? rows[lastIdx + 1][0] : "";
+  if (live["Próximo punto"] && live["Próximo punto"] !== next) {
+    live["Próximo punto"] = next;
+    live["Paso estimado"] = "–";
+  }
+  return live;
+}
+
 function parse(html) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   const stg = doc.querySelector(".stg") || doc;
@@ -225,7 +240,7 @@ function parse(html) {
     title: tag, km: sh ? sh.textContent.replace(tag, "").trim() : "", date: txt(stg, ".sh > span"),
     time: txt(stg, ".big"), pace: txt(stg, ".pace"),
     pos: [...stg.querySelectorAll(".pos > div")].map(d => [txt(d, "small"), txt(d, "b")]),
-    live, rows, profiles: profiles(doc),
+    live: fixLive(live, rows), rows, profiles: profiles(doc),
   };
 }
 
