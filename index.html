@@ -283,9 +283,11 @@ const CHECK = `<svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="n
 function render(stages) {
   const ok = stages.filter(s => !s.error);
   const head = ok[0];
-  const today = (() => { const d = arNow(); return `${d.getUTCDate()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`; })();
-  let cur = ok.find(s => s.date.endsWith(today));
-  if (!cur) { const wd = ok.filter(s => s.rows.some(r => hasTime(r[3]))); cur = wd.length ? wd[wd.length - 1] : ok[0]; }
+  // The site's printed dates are not reliable (stage 2 ran on Mon 7/12), so follow the times:
+  // a stage with splits but no finish is running; otherwise the first unfinished one is next.
+  const started = s => s.rows.some(r => hasTime(r[3]));
+  const finished = s => s.rows.length > 0 && hasTime(s.rows[s.rows.length - 1][3]);
+  let cur = ok.find(s => started(s) && !finished(s)) || ok.find(s => !finished(s)) || ok[ok.length - 1];
   if (FAKE && !cur._faked) { fakeLive(cur); cur._faked = true; }
   const rows = cur.rows, passed = rows.filter(r => hasTime(r[3]));
 
@@ -300,10 +302,10 @@ function render(stages) {
   $("pills").innerHTML = ok.map(s => {
     const fin = s.rows.length && hasTime(s.rows[s.rows.length - 1][3]), isCur = s === cur;
     const sub = fin ? "✓ " + s.time : s.rows.some(r => hasTime(r[3])) ? "en carrera" : isCur ? "por largar" : "sin tiempos";
-    return `<div class="pill ${fin ? "done" : ""} ${isCur && !fin ? "cur" : ""}"><span class="k">${esc(s.title.replace("ETAPA", "Etapa"))}${isCur ? " · hoy" : ""}</span><b class="num">${esc(sub)}</b></div>`;
+    return `<div class="pill ${fin ? "done" : ""} ${isCur && !fin ? "cur" : ""}"><span class="k">${esc(s.title.replace("ETAPA", "Etapa"))}${isCur && !fin ? (s.rows.some(r => hasTime(r[3])) ? " · ahora" : " · próxima") : ""}</span><b class="num">${esc(sub)}</b></div>`;
   }).join("");
 
-  $("cap").textContent = `${cur.title.replace("ETAPA", "Etapa")} · ${cur.km} · ${cur.date}`;
+  $("cap").textContent = `${cur.title.replace("ETAPA", "Etapa")} · ${cur.km}`;
   drawProfile(head.profiles[STAGES.indexOf(cur.slug)], cur);
 
   const lv = cur.live, racing = !!lv["Próximo punto"] && !(rows.length && hasTime(rows[rows.length - 1][3])) && passed.length > 0;
