@@ -77,6 +77,16 @@ tr.nxt .dot{border-color:var(--acc2)}
 .hint.show{display:block}
 .err{display:none;background:#3a1d1d;color:#ffb4a8;border-radius:12px;padding:10px 12px;font-size:13px}
 .err.show{display:block}
+.wid{background:var(--panel);border-radius:16px;padding:16px;display:grid;gap:10px}
+.wid h2{margin:0;font-size:17px;line-height:1.2}
+.wid ol{margin:0;padding-left:20px;display:grid;gap:7px;font-size:14px;color:#c9d0d9}
+.wid ol b{color:var(--ink)}
+.wid a{color:var(--acc2)}
+.wbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.copy{appearance:none;border:1.5px solid var(--acc);background:transparent;color:var(--ink);min-height:44px;padding:0 18px;border-radius:12px;font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.wnote{font-size:12.5px;color:var(--mut)}
+#code{width:100%;height:120px;background:var(--bg);color:#c9d0d9;border:1px solid var(--line);border-radius:10px;font:12px/1.4 ui-monospace,Menlo,monospace;padding:8px}
 .foot{text-align:center;font-size:12px;color:var(--mut)}
 .foot a{color:var(--mut)}
 .skel{opacity:.5}
@@ -115,6 +125,18 @@ tr.nxt .dot{border-color:var(--acc2)}
   <div class="err" id="err"></div>
   <button class="share" id="share" type="button">Compartir para que lo sigan</button>
   <div class="hint" id="hint">En iPhone: tocá <b>Compartir</b> en Safari y después <b>Agregar a pantalla de inicio</b>. Queda como una app y se actualiza solo.</div>
+  <section class="wid" aria-labelledby="widT">
+    <h2 id="widT">Widget para el iPhone (pantalla bloqueada)</h2>
+    <ol>
+      <li>Instalá <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a> (gratis, App Store).</li>
+      <li>Tocá <b>Copiar código</b>, abrí Scriptable, tocá <b>+</b>, pegá y nombralo <b>Vamos Andy</b>.</li>
+      <li>Mantené presionada la pantalla bloqueada → <b>Personalizar</b> → <b>Pantalla bloqueada</b> → tocá la zona de widgets → <b>Scriptable</b> → elegí el rectangular. Tocalo y en <b>Script</b> elegí <b>Vamos Andy</b>.</li>
+      <li>Opcional: lo mismo en la pantalla de inicio (chico, mediano o grande).</li>
+    </ol>
+    <div class="wbtns"><button class="copy" id="copy" type="button">Copiar código</button><a href="widget.js">Abrir widget.js</a></div>
+    <textarea id="code" readonly hidden aria-label="Código del widget"></textarea>
+    <div class="wnote">iOS decide cuándo actualiza los widgets (suele ser cada 5 a 15 min). Para verlo al segundo, abrí esta página.</div>
+  </section>
   <div class="foot">Datos en vivo de <a id="src" href="https://my.raceresult.com/437536/etapa1?pid=991">my.raceresult.com</a> · se actualiza cada 30&nbsp;s</div>
 </div>
 
@@ -361,6 +383,21 @@ $("share").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(url); $("share").textContent = "¡Link copiado!"; }
   catch (e) { $("share").textContent = url; }
   setTimeout(() => { $("share").textContent = "Compartir para que lo sigan"; }, 2500);
+});
+
+let widgetCode = "";
+fetch("widget.js", {cache: "no-cache"}).then(r => r.ok ? r.text() : "").then(t => { widgetCode = t; }).catch(() => {});
+$("copy").addEventListener("click", async () => {
+  const btn = $("copy");
+  if (!widgetCode) { try { const r = await fetch("widget.js", {cache: "no-cache"}); widgetCode = r.ok ? await r.text() : ""; } catch (e) {} }
+  if (!widgetCode) { btn.textContent = "No se pudo cargar, probá de nuevo"; return; }
+  try { await navigator.clipboard.writeText(widgetCode); btn.textContent = "¡Código copiado!"; }
+  catch (e) {
+    // Fallback: show the code selected so it can be copied by hand.
+    const ta = $("code"); ta.value = widgetCode; ta.hidden = false; ta.focus(); ta.select();
+    try { document.execCommand("copy"); btn.textContent = "¡Código copiado!"; } catch (e2) { btn.textContent = "Seleccioná y copiá el código"; }
+  }
+  setTimeout(() => { btn.textContent = "Copiar código"; }, 2500);
 });
 
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
